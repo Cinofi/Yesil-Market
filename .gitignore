@@ -1,0 +1,5 @@
+ayarlar.php
+.env
+yuklemeler/
+*.log
+.DS_Store
