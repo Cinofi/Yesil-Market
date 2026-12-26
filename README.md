@@ -38,17 +38,17 @@ Yesil-Market/
 └── README.md               # Proje dokümantasyonu
 ```
 
-## Sunucu ve Yayına Alma Mimarisi (`/opt/yesil-market`)
-Proje, Netcup VPS üzerinde **Docker Compose** ile izole edilerek yayınlanmıştır. GitHub reposu sunucuya klonlandıktan sonra yayına özel dosyalar yalnızca sunucuda tutulur (`.env` ve `ayarlar.php` Git'e gönderilmez):
+## Sunucu ve Yayına Alma Özeti (`/opt/yesil-market`)
+Proje, Netcup sunucusu üzerinde **Docker Compose** ile diğer servislerden ayrı ve güvenli şekilde yayına alınmıştır:
 
-- **`web` (`php:8.3-apache`):** `Dockerfile` ile `pdo_mysql`, `rewrite` ve `headers` modülleri etkinleştirilmiştir. Konteyner içine yalnızca çalışması gereken PHP/CSS/görsel dosyaları **salt okunur (`:ro`)** bağlanır; `.sql`, `.md` ve `.env` dosyaları web dizinine hiç alınmaz.
-- **`db` (`mariadb:11`):** Dışarıya port açılmamıştır (yalnızca Docker iç ağı `yesil_net` üzerinden `web` erişir). İlk açılışta `veritabani.sql` ve `icerik/urunler.sql` otomatik içe aktarılır.
-- **Reverse Proxy & HTTPS (`Traefik v3`):** `web` konteyneri `runtipi_tipi_main_network` ağına bağlanır ve Let's Encrypt (`myresolver`) ile otomatik SSL sertifikası alır. HTTP istekleri HTTPS'e yönlendirilir.
-- **DNS & Koruma (`Cloudflare`):** `yesilmarket.xdeapp.com` A kaydı sunucuya yönlendirilmiştir; SSL/TLS modu **Full (strict)** ve Proxy (**turuncu bulut**) aktiftir.
-- **Ek Güvenlik:**
-  - Ana dizin `.htaccess`: Dizin listeleme kapalı, güvenlik başlıkları (`nosniff`, `SAMEORIGIN`, `Referrer-Policy`) aktif.
-  - `yuklemeler/.htaccess`: Yüklenen görsel klasöründe PHP çalıştırma (`php_flag engine off`) engellidir.
-  - Konteyner bellek sınırları: `web` 256 MB, `db` 512 MB.
+- **Web Sunucusu (PHP 8.3 & Apache):** Siteyi çalıştıran ana bölümdür. Yalnızca çalışması gereken PHP, CSS ve görsel dosyaları siteye açılır; `.sql`, `.md` ve şifre içeren `.env` dosyaları dışarıya tamamen kapalıdır.
+- **Veritabanı (MariaDB 11):** İnternete doğrudan açık değildir, sadece web sitesi arka plandan güvenli şekilde erişir. İlk kurulumda tablolar ve 15 ürün otomatik olarak yüklenir.
+- **Otomatik HTTPS (Traefik v3):** Gelen istekleri güvenli şekilde siteye yönlendirir ve Let's Encrypt ile ücretsiz SSL sertifikası sağlar.
+- **DNS ve Koruma (Cloudflare):** `yesilmarket.xdeapp.com` adresi Cloudflare üzerinden yönlendirilir; sunucunun gerçek IP adresi gizlenir ve bağlantı uçtan uca şifrelenir (**Full strict**).
+- **Ek Güvenlik Önlemleri:**
+  - Klasör içeriğinin dışarıdan listelenmesi kapalıdır.
+  - Kullanıcıların/yöneticinin görsel yüklediği `yuklemeler/` klasöründe kod (PHP) çalıştırılması engellenmiştir.
+  - Şifreler ve veritabanı ayarları GitHub'a gönderilmez, yalnızca sunucuda tutulur.
 
 ## Kurulum (Yerel / Geliştirme)
 1. `ayarlar.ornek.php` dosyasını `ayarlar.php` olarak kopyalayıp veritabanı bilgilerini girin.
